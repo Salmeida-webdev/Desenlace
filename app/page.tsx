@@ -32,7 +32,19 @@ const demos: Profile[] = [
 ];
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, { ...init, headers: { ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...init?.headers }, credentials: "same-origin" });
+  const controller = init?.signal ? null : new AbortController();
+  const timeout = controller ? window.setTimeout(() => controller.abort(), 15_000) : undefined;
+  let response: Response;
+  try {
+    response = await fetch(path, { ...init, signal: init?.signal ?? controller?.signal, headers: { ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...init?.headers }, credentials: "same-origin" });
+  } catch (error) {
+    if (controller?.signal.aborted) {
+      throw new Error("A central demorou demais para responder. Verifique a conexão e tente novamente.");
+    }
+    throw error;
+  } finally {
+    if (timeout !== undefined) window.clearTimeout(timeout);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "A solicitação não foi concluída.");
   return data as T;
@@ -276,7 +288,7 @@ function LoginScreen({ bootError, role, setRole, loading, onSignIn }: { bootErro
     <section className="login-panel">
       <div className="login-panel-top"><span className="status-live"><i /> CENTRAL DE ATENDIMENTO</span><span className="login-lock"><LockKeyhole size={14} /> Ambiente protegido</span></div>
       <div className="login-welcome"><p className="login-section-eyebrow"><Sparkles size={14} /> ESCOLHA SEU PERFIL</p><h2>Como você quer entrar?</h2><p>Escolha um perfil e veja a central pelo ponto de vista de cada pessoa.</p></div>
-      {bootError && <div className="boot-error"><AlertCircle size={16} /><span>{bootError}</span></div>}
+      {bootError && <div className="boot-error"><AlertCircle size={16} /><span>{bootError}</span><button type="button" onClick={() => window.location.reload()}>Tentar novamente</button></div>}
       <div className="profile-options" role="radiogroup" aria-label="Perfis disponíveis">
         {(["customer", "agent", "supervisor", "admin"] as Role[]).map((item) => {
           const demo = demos.find((entry) => entry.role === item)!;
