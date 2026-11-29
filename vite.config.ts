@@ -5,22 +5,18 @@ import { configureToolEnvironment } from "./scripts/tool-environment.mjs";
 import { sites } from "./scripts/vite/sites-vite-plugin";
 import { connectorPreview } from "./scripts/vite/connector-preview-plugin.mjs";
 
-const LOCAL_PLACEHOLDER_DATABASE_ID =
-  "00000000-0000-4000-8000-000000000000";
-
-
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 const localBindingConfig = {
-  name: "desenlace",
+  name: "desenlace-api",
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: [{
     binding: "DB",
-    database_name: "desenlace-db",
-    database_id: LOCAL_PLACEHOLDER_DATABASE_ID,
+    database_name: "desenlace-prod",
+    database_id: "8c01f099-6403-4f64-a571-366a642fe578",
   }],
   r2_buckets: [{
     binding: "BUCKET",
