@@ -8,7 +8,7 @@ Central de atendimento com abertura e acompanhamento de chamados, histórico de 
 - Cloudflare Workers para renderização e rotas de API
 - Cloudflare D1 para chamados, usuários, sessões e artigos
 - Cloudflare R2 para anexos
-- Netlify como domínio público e proxy para o Worker Cloudflare
+- Netlify no domínio público, servindo os assets estáticos e encaminhando as rotas da aplicação ao Worker Cloudflare
 
 ## Desenvolvimento
 
@@ -23,7 +23,7 @@ A aplicação precisa das bindings D1 `DB` e R2 `BUCKET`. O modo de produção n
 
 ## Produção
 
-O Worker `desenlace-api` atende a aplicação e usa o D1 `desenlace-prod` e o bucket R2 `desenlace-uploads`. A Netlify publica somente a regra de proxy definida em `netlify-dist/_redirects`, mantendo o domínio `desenlacecentral.netlify.app` na frente do Worker. O Worker precisa estar ativo antes de publicar a regra da Netlify.
+O Worker `desenlace-api` atende a aplicação e usa o D1 `desenlace-prod` e o bucket R2 `desenlace-uploads`. A Netlify publica `dist/client`; os assets estáticos são servidos pela Netlify e as páginas e APIs são encaminhadas pelo fallback em `public/_redirects` para o Worker. O domínio combinado é `desenlacecentral.netlify.app`.
 
 ## Build
 

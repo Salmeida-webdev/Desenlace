@@ -35,7 +35,6 @@ yarn-error.log*
 /.wrangler/
 /.sites-runtime/
 /.netlify/
-/.netlify/
 
 # Workspace scaffolding and publication archives
 /.agents/
