@@ -177,6 +177,10 @@ export function sites({ mockAuth = true } = {}): Plugin {
       const hostingConfig = resolve(root, ".openai", "hosting.json");
       const drizzleSource = resolve(root, "drizzle");
 
+      // This metadata is provided by the hosted Sites preview, not by Git.
+      // A production build from a standalone repository must not depend on it.
+      if (!(await exists(hostingConfig))) return;
+
       await rm(outputDirectory, { recursive: true, force: true });
       await mkdir(outputDirectory, { recursive: true });
 
